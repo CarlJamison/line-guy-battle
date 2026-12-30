@@ -1,6 +1,6 @@
 var scale = 1;
 var ctx = canvas.getContext("2d", { alpha: false });
-ctx.shadowBlur = 2;
+ctx.shadowBlur = lowPower ? 0 : 2;
 ctx.shadowColor = ctx.strokeStyle = "black";
 ctx.lineJoin = ctx.lineCap = "round";
 ctx.font = '40px segoe ui black';
@@ -12,6 +12,22 @@ var showFps = fpsEnabledByUrl ? !fpsDisabledByUrl :
 var fpsFrameCount = 0;
 var fpsStartTime = performance.now();
 var fpsValue = 0;
+var quality = new URLSearchParams(window.location.search).get("quality");
+var lowPower = quality === "low" ||
+	(quality !== "high" && Boolean(window.LINE_GUY_CONFIG && window.LINE_GUY_CONFIG.lowPower));
+var renderFps = quality === "low" ? 30 :
+	quality === "high" ? 60 :
+	Math.max(15, Math.min(60, Number(window.LINE_GUY_CONFIG && window.LINE_GUY_CONFIG.renderFps) || 60));
+var gameHz = quality === "low" ? 30 :
+	quality === "high" ? 60 :
+	Math.max(15, Math.min(60, Number(window.LINE_GUY_CONFIG && window.LINE_GUY_CONFIG.gameHz) || 60));
+var particleLimit = quality === "low" ? 30 :
+	quality === "high" ? 100 :
+	Math.max(10, Math.min(100, Number(window.LINE_GUY_CONFIG && window.LINE_GUY_CONFIG.particleLimit) || 100));
+var renderInterval = 1000 / renderFps;
+var lastRenderTime = performance.now() - renderInterval;
+
+ctx.shadowBlur = lowPower ? 0 : 2;
 
 var rtod = Math.PI / 180;
 var ccw = (A, B, C) => (C.y-A.y) * (B.x-A.x) > (B.y-A.y) * (C.x-A.x);
@@ -152,7 +168,7 @@ socket.on('register', id => {
 			gameCtx.fillRect(0, 0, canvas.width, canvas.height);
 			bgCtx.drawImage(img, canvas.width / 2 - canvas.height / 6, canvas.height / 4, canvas.height / 3, canvas.height / 3);
 			
-			if(!gameInterval) gameInterval = window.setInterval(gameLogic, 16);
+			if(!gameInterval) gameInterval = window.setInterval(gameLogic, 1000 / gameHz);
 			runFrame();
 		}
 	});
@@ -283,7 +299,7 @@ function addGuy(id){
 	guy.canvas.width = canvas.width;
 	guy.canvas.height = canvas.height;
 	guy.ctx = guy.canvas.getContext("2d");
-	guy.ctx.shadowBlur = 2;
+	guy.ctx.shadowBlur = lowPower ? 0 : 2;
 	guy.ctx.fillStyle = guy.ctx.shadowColor = guy.ctx.strokeStyle = guy.color;
 	guy.ctx.lineWidth = 3 * scale;
 	guy.ctx.lineJoin = guy.ctx.lineCap = "round";
@@ -549,6 +565,13 @@ function gameLogic(){
 }
 
 function runFrame(){
+	var frameTime = performance.now();
+	if(frameTime - lastRenderTime < renderInterval){
+		requestAnimationFrame(runFrame);
+		return;
+	}
+	lastRenderTime = frameTime;
+
 	var time = Date.now();
 	var xO = Math.random() * 10 - 5;
 	var yO = Math.random() * 10 - 5;
@@ -577,12 +600,14 @@ function runFrame(){
 		ctx.fillStyle = exp;
 		explosions.forEach(e => {
 			if(time < e.createTime + 100){
-				for(var i = 0; i < 100; i++){
-					e.particles.push({
-						...randomVector(5),
-						size: Math.random() * 5,
-						x: canvas.width / 2, y: canvas.height / 2
-					})
+				if(e.particles.length === 0){
+					for(var i = 0; i < particleLimit; i++){
+						e.particles.push({
+							...randomVector(5),
+							size: Math.random() * 5,
+							x: canvas.width / 2, y: canvas.height / 2
+						});
+					}
 				}
 			}
 			
@@ -652,7 +677,7 @@ function runFrame(){
 			renderJetpack(guy);
 	});
 	
-	ctx.shadowBlur = 2;
+	ctx.shadowBlur = lowPower ? 0 : 2;
 	if(maxHealth > 1) drawHealthbars();
 
 	ctx.shadowColor = ctx.strokeStyle = "black";

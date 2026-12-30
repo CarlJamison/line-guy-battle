@@ -21,7 +21,11 @@
             var reportedMemory = navigator.deviceMemory || 4;
             var lowMemoryMode = reportedMemory <= 2 ||
                 /Mobile|Android|Raspberry|ARM/i.test(navigator.userAgent);
-            canvas.width = lowMemoryMode ? 960 : 1500;
+            var quality = new URLSearchParams(window.location.search).get("quality");
+            var maxWidth = quality === "low" ? 720 :
+                quality === "high" ? 1500 :
+                lowMemoryMode ? 960 : 1500;
+            canvas.width = maxWidth;
             canvas.height = canvas.width / aspect;            
         </script>
         <script src="rendering.js"></script>        

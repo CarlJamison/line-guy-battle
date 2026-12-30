@@ -46,6 +46,8 @@ The unit uses `/opt/line-guy-battle` by default. To preserve the default or move
 - Game logic runs at about 60 ticks per second instead of 100.
 - Node.js is limited to a 192 MB old-generation heap.
 - Port 3000 avoids requiring the service to run as root.
+- Low-power mode runs rendering at 30 FPS and game logic at 30 Hz by default.
+- URL overrides are available with `?quality=low`, `?quality=balanced`, or `?quality=high`.
 
 ## Performance notes
 

@@ -11,6 +11,10 @@ RestartSec=5
 Environment=NODE_ENV=production
 Environment=HOST=0.0.0.0
 Environment=PORT=3000
+Environment=LOW_POWER=1
+Environment=RENDER_FPS=30
+Environment=GAME_HZ=30
+Environment=PARTICLE_LIMIT=30
 
 [Install]
 WantedBy=multi-user.target

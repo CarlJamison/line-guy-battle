@@ -9,8 +9,12 @@ const { v4: uuidv4 } = require('uuid');
 app.use(express.static(__dirname + '/public'));
 app.get('/config.js', (req, res) => {
   const showFps = /^(1|true|yes|on)$/i.test(process.env.FPS_COUNTER || '');
+  const lowPower = /^(1|true|yes|on)$/i.test(process.env.LOW_POWER || '');
+  const renderFps = Math.min(60, Math.max(15, Number(process.env.RENDER_FPS) || (lowPower ? 30 : 60)));
+  const gameHz = Math.min(60, Math.max(15, Number(process.env.GAME_HZ) || (lowPower ? 30 : 60)));
+  const particleLimit = Math.min(100, Math.max(10, Number(process.env.PARTICLE_LIMIT) || (lowPower ? 30 : 100)));
   res.type('application/javascript').send(
-    `window.LINE_GUY_CONFIG = ${JSON.stringify({ showFps })};`
+    `window.LINE_GUY_CONFIG = ${JSON.stringify({ showFps, lowPower, renderFps, gameHz, particleLimit })};`
   );
 });
 app.get('/health', (req, res) => {
