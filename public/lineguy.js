@@ -4,6 +4,14 @@ ctx.shadowBlur = 2;
 ctx.shadowColor = ctx.strokeStyle = "black";
 ctx.lineJoin = ctx.lineCap = "round";
 ctx.font = '40px segoe ui black';
+var fpsUrlValue = new URLSearchParams(window.location.search).get("fps");
+var fpsEnabledByUrl = fpsUrlValue !== null;
+var fpsDisabledByUrl = /^0|false|off|no$/i.test(fpsUrlValue || "");
+var showFps = fpsEnabledByUrl ? !fpsDisabledByUrl :
+	(Boolean(window.LINE_GUY_CONFIG && window.LINE_GUY_CONFIG.showFps));
+var fpsFrameCount = 0;
+var fpsStartTime = performance.now();
+var fpsValue = 0;
 
 var rtod = Math.PI / 180;
 var ccw = (A, B, C) => (C.y-A.y) * (B.x-A.x) > (B.y-A.y) * (C.x-A.x);
@@ -656,6 +664,28 @@ function runFrame(){
 	items.forEach(i => i.render(i.x, i.y + (Math.sin((time - (i.exp ? i.exp : 0)) * Math.PI * 2 / 1000) * 5)))
 
 	if(explosions.some(e => time < e.createTime + 100)) ctx.translate(xO, yO);
+
+	if(showFps){
+		var now = performance.now();
+		fpsFrameCount++;
+		var elapsed = now - fpsStartTime;
+		if(elapsed >= 500){
+			fpsValue = Math.round(fpsFrameCount * 1000 / elapsed);
+			fpsFrameCount = 0;
+			fpsStartTime = now;
+		}
+
+		ctx.save();
+		ctx.shadowBlur = 0;
+		ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+		ctx.fillRect(12, 12, 120, 48);
+		ctx.fillStyle = "white";
+		ctx.font = "28px segoe ui";
+		ctx.textAlign = "left";
+		ctx.textBaseline = "top";
+		ctx.fillText(`${fpsValue} FPS`, 22, 20);
+		ctx.restore();
+	}
 	requestAnimationFrame(runFrame);
 }
 

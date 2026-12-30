@@ -7,6 +7,12 @@ const port = Number(process.env.PORT) || 3000;
 const { v4: uuidv4 } = require('uuid');
 
 app.use(express.static(__dirname + '/public'));
+app.get('/config.js', (req, res) => {
+  const showFps = /^(1|true|yes|on)$/i.test(process.env.FPS_COUNTER || '');
+  res.type('application/javascript').send(
+    `window.LINE_GUY_CONFIG = ${JSON.stringify({ showFps })};`
+  );
+});
 app.get('/health', (req, res) => {
   res.json({ ok: true });
 });
