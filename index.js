@@ -2,10 +2,14 @@ const express = require('express');
 const app = express();
 const http = require('http').Server(app);
 const io = require('socket.io')(http);
-const port = process.env.PORT || 80;
+const host = process.env.HOST || '0.0.0.0';
+const port = Number(process.env.PORT) || 3000;
 const { v4: uuidv4 } = require('uuid');
 
 app.use(express.static(__dirname + '/public'));
+app.get('/health', (req, res) => {
+  res.json({ ok: true });
+});
 app.get('/nipplejs.js', (req, res) => {
   res.sendFile(__dirname + '/node_modules/nipplejs/dist/nipplejs.js');
 });
@@ -46,9 +50,18 @@ controllers.on('connection', socket => {
   });
 });
 
-http.listen(port, () => {
-  console.log(`Socket.IO server running at http://localhost:${port}/`);
+http.listen(port, host, () => {
+  console.log(`Socket.IO server running at http://${host}:${port}/`);
 });
+
+function shutdown() {
+  io.close(() => {
+    http.close(() => process.exit(0));
+  });
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
 
 function getView(id){
   return view

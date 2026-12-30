@@ -17,7 +17,10 @@
             var canvas = document.getElementById("myCanvas");
             let aspect = window.innerWidth / window.innerHeight;
             aspect = Math.min(Math.max(aspect, 1.66), 2)           
-            canvas.width = 1500;
+            var reportedMemory = navigator.deviceMemory || 4;
+            var lowMemoryMode = reportedMemory <= 2 ||
+                /Mobile|Android|Raspberry|ARM/i.test(navigator.userAgent);
+            canvas.width = lowMemoryMode ? 960 : 1500;
             canvas.height = canvas.width / aspect;            
         </script>
         <script src="rendering.js"></script>        

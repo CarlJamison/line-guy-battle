@@ -1,0 +1,16 @@
+[Unit]
+Description=Line Guy Battle
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/line-guy-battle
+ExecStart=/usr/bin/npm run start:pi
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=HOST=0.0.0.0
+Environment=PORT=3000
+
+[Install]
+WantedBy=multi-user.target

@@ -9,7 +9,11 @@
     "socket.io": "^4.5.0",
     "uuid": "^10.0.0"
   },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "start:pi": "node --max-old-space-size=192 index.js"
   }
 }

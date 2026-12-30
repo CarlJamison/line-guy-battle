@@ -144,7 +144,7 @@ socket.on('register', id => {
 			gameCtx.fillRect(0, 0, canvas.width, canvas.height);
 			bgCtx.drawImage(img, canvas.width / 2 - canvas.height / 6, canvas.height / 4, canvas.height / 3, canvas.height / 3);
 			
-			if(!gameInterval) gameInterval = window.setInterval(gameLogic, 10);
+			if(!gameInterval) gameInterval = window.setInterval(gameLogic, 16);
 			runFrame();
 		}
 	});
